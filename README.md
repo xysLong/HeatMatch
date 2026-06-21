@@ -28,6 +28,7 @@ Xingyu Long, Jozsef Arato, Sophia Kury, Anna Miscena, and Raphael Rosenberg. 202
 
 1. **OOI-coded heatmaps** — orientation fields visualized with researcher-defined color anchors and confidence-weighted opacity.
 2. **HeatMatch similarity** — comparison based on saccade density and orientation.
+3. **Cubic Bézier support** — also accepts curved composition lines (cubic Bézier curves) alongside straight saccade segments, with exact nearest-point computation via companion-matrix eigenvalue decomposition.
 
 ![HeatMatch heatmap example](https://raw.githubusercontent.com/xysLong/HeatMatch/main/assets/example_heatmaps.jpg)
 <sub>Per-participant (columns 1–5) and aggregated (column 6) heatmaps for three paintings. Hue = mean saccade orientation relative to OOI; opacity = local confidence. Stimulus images: public domain via [Wikimedia Commons](https://commons.wikimedia.org) — see paper for details.</sub>
@@ -61,11 +62,13 @@ import matplotlib.pyplot as plt
 from heatmatch import make_reference_grid, make_orientation_field, Heatmap, compute_similarity
 
 W, H = 2880, 2160
-onset  = ...  # (J, 2) saccade start coordinates
-offset = ...  # (J, 2) saccade end coordinates
-
 pts, xx, yy = make_reference_grid(W, H, grid_resolution=200)
+
+# From saccade data (onset/offset arrays)
 field = make_orientation_field(pts, onset, offset, sigma=50.0, grid_shape=yy.shape)
+
+# From cubic Bézier curves (J, 8) — e.g. composition lines
+field = make_orientation_field(pts, curves=curves, sigma=50.0, grid_shape=yy.shape)
 
 fig, ax = plt.subplots()
 Heatmap(field, W, H).draw(ax, ooi=0.0)  # ooi=0 → horizontal, ooi=90 → vertical
@@ -88,7 +91,7 @@ A full worked example is in [`demo.ipynb`](https://github.com/xysLong/HeatMatch/
 | | |
 |---|---|
 | `make_reference_grid(w, h, grid_resolution)` | Returns `(pts, xx, yy)`; int → square grid, `(ny, nx)` tuple → rectangular |
-| `make_orientation_field(pts, onset, offset, sigma, grid_shape, ...)` | Returns `OrientationField` with `omega_mean`, `R`, `rho` |
+| `make_orientation_field(pts, onset, offset, sigma, grid_shape, curves, ...)` | Returns `OrientationField` with `omega_mean`, `R`, `rho`. Accepts saccade data (onset/offset), Bézier curves (J, 8), or both. |
 
 ### `heatmatch.heatmapping`
 
