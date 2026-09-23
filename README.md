@@ -1,6 +1,10 @@
 # HeatMatch
 
-Python implementation accompanying the paper:
+**Visualize and compare very dense saccade patterns from long free-viewing eye-tracking data.**
+
+HeatMatch turns hundreds or thousands of saccades into continuous *orientation fields*: at every location it estimates saccade density, mean orientation, and how consistently the saccades agree in orientation. From these fields it draws orientation-coded heatmaps that show *where* gaze moves and *in which direction*. It also computes a similarity score for comparing saccade patterns across participants, stimuli, or conditions, without AOIs, scanpath alignment, or manual segmentation.
+
+It was developed for 60-second viewing of paintings (empirical aesthetics, art history) and works for any static stimulus. Python implementation accompanying the paper:
 
 <table border="0" cellspacing="0" cellpadding="0"><tr>
 <td width="72%" valign="top">
@@ -14,7 +18,7 @@ Xingyu Long, Jozsef Arato, Sophia Kury, Anna Miscena, and Raphael Rosenberg. 202
 
 </td>
 <td width="28%" align="center" valign="middle">
-<img src="assets/logos.png" width="200" alt="CReA Lab and Vienna Cognitive Science Hub"/>
+<img src="https://raw.githubusercontent.com/xysLong/HeatMatch/main/assets/logos.png" width="200" alt="CReA Lab and Vienna Cognitive Science Hub"/>
 </td>
 </tr></table>
 
@@ -25,22 +29,28 @@ Xingyu Long, Jozsef Arato, Sophia Kury, Anna Miscena, and Raphael Rosenberg. 202
 1. **OOI-coded heatmaps** — orientation fields visualized with researcher-defined color anchors and confidence-weighted opacity.
 2. **HeatMatch similarity** — comparison based on saccade density and orientation.
 
-![HeatMatch heatmap example](assets/example_heatmaps.jpg)
+![HeatMatch heatmap example](https://raw.githubusercontent.com/xysLong/HeatMatch/main/assets/example_heatmaps.jpg)
 <sub>Per-participant (columns 1–5) and aggregated (column 6) heatmaps for three paintings. Hue = mean saccade orientation relative to OOI; opacity = local confidence. Stimulus images: public domain via [Wikimedia Commons](https://commons.wikimedia.org) — see paper for details.</sub>
 
 See the [paper](https://doi.org/10.1145/3803539) for methodology.
+
+### When to use it
+
+- **Long, dense viewing.** Scanpath comparison methods such as MultiMatch or ScanMatch align scanpaths sequence by sequence. With hundreds of saccades per trial and strongly diverging paths, they become slow and hard to interpret. HeatMatch aggregates instead of aligning, so it scales to arbitrarily dense data.
+- **Orientation matters.** Fixation heatmaps and density-based metrics ignore saccade direction. HeatMatch keeps orientation, so you can ask whether gaze follows horizontal, vertical, diagonal, or symmetric structure in an image, e.g. composition lines in a painting.
+- **Group, stimulus, and individual comparisons.** In the paper, the similarity score recovers the abstract vs. still-life distinction and differences in within-painting agreement. It also reveals stable individual "saccadic signatures" that hold across paintings.
+
+It is **not** a replacement for sequence-based methods. HeatMatch is permutation-invariant (it ignores saccade order) and treats orientations as unsigned (left-to-right = right-to-left). Use it alongside MultiMatch, ScanMatch, or RQA when order or direction matters.
 
 ---
 
 ## Installation
 
 ```bash
-git clone https://github.com/xysLong/HeatMatch.git
-cd HeatMatch
-pip install -e .
+pip install heatmatch
 ```
 
-Dependencies: `numpy`, `matplotlib`, `Pillow` (see `pyproject.toml`).
+Dependencies: `numpy`, `matplotlib`, `Pillow`. For development, clone the repository and run `pip install -e .`.
 
 ---
 
@@ -61,12 +71,13 @@ fig, ax = plt.subplots()
 Heatmap(field, W, H).draw(ax, ooi=0.0)  # ooi=0 → horizontal, ooi=90 → vertical
 plt.show()
 
-# Compare two patterns
+# Compare two patterns (fields built on the same grid, e.g. two participants)
 result = compute_similarity(field_a, field_b)
-print(result.s_loc, result.s_dir)
+s = (result.s_loc + result.s_dir) / 2  # composite HeatMatch score S in [0, 1]
+print(result.s_loc, result.s_dir, s)
 ```
 
-A full worked example is in [`demo.ipynb`](demo.ipynb). The dataset is not included — download `data_anonymized.csv` from **[osf.io/f2xhj](https://osf.io/f2xhj/)** and place it in `tests/`.
+A full worked example is in [`demo.ipynb`](https://github.com/xysLong/HeatMatch/blob/main/demo.ipynb). The dataset is not included — download `data_anonymized.csv` from **[osf.io/f2xhj](https://osf.io/f2xhj/)** and place it in `tests/`.
 
 ---
 

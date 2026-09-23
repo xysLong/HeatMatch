@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=42"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
@@ -7,10 +7,31 @@ packages = ["heatmatch"]
 
 [project]
 name = "heatmatch"
-version = "0.1.0"
+version = "1.0.0"
+description = "Orientation-aware visualization and comparison of very dense saccade patterns (scanpath comparison for long free viewing)"
+readme = "README.md"
+license = "MIT"
+authors = [{name = "Xingyu Long"}]
 requires-python = ">=3.9"
 dependencies = [
     "numpy",
     "matplotlib",
     "Pillow",
 ]
+keywords = [
+    "eye-tracking", "saccades", "scanpath", "scanpath-comparison",
+    "gaze", "heatmap", "visualization", "orientation-field",
+    "empirical-aesthetics", "art-perception",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+[project.urls]
+Homepage = "https://github.com/xysLong/HeatMatch"
+Paper = "https://doi.org/10.1145/3803539"
+Data = "https://osf.io/f2xhj/"
