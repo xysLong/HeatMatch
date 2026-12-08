@@ -7,7 +7,7 @@ packages = ["heatmatch"]
 
 [project]
 name = "heatmatch"
-version = "1.0.0"
+version = "1.1.0"
 description = "Orientation-aware visualization and comparison of very dense saccade patterns (scanpath comparison for long free viewing)"
 readme = "README.md"
 license = "MIT"

@@ -62,13 +62,11 @@ import matplotlib.pyplot as plt
 from heatmatch import make_reference_grid, make_orientation_field, Heatmap, compute_similarity
 
 W, H = 2880, 2160
+onset  = ...  # (J, 2) saccade start coordinates
+offset = ...  # (J, 2) saccade end coordinates
+
 pts, xx, yy = make_reference_grid(W, H, grid_resolution=200)
-
-# From saccade data (onset/offset arrays)
 field = make_orientation_field(pts, onset, offset, sigma=50.0, grid_shape=yy.shape)
-
-# From cubic Bézier curves (J, 8) — e.g. composition lines
-field = make_orientation_field(pts, curves=curves, sigma=50.0, grid_shape=yy.shape)
 
 fig, ax = plt.subplots()
 Heatmap(field, W, H).draw(ax, ooi=0.0)  # ooi=0 → horizontal, ooi=90 → vertical
@@ -81,6 +79,31 @@ print(result.s_loc, result.s_dir, s)
 ```
 
 A full worked example is in [`demo.ipynb`](https://github.com/xysLong/HeatMatch/blob/main/demo.ipynb). The dataset is not included — download `data_anonymized.csv` from **[osf.io/f2xhj](https://osf.io/f2xhj/)** and place it in `tests/`.
+
+### Curves: cubic Bézier input
+
+Since 1.1.0, `make_orientation_field` also accepts curved lines, e.g. composition lines drawn over a painting, as cubic Bézier curves. Pass them as a `(J, 8)` array via `curves=`, one curve per row, in stimulus pixel coordinates:
+
+```
+[x0, y0, cx1, cy1, cx2, cy2, x1, y1]
+ └ start ┘ └ control 1 ┘ └ control 2 ┘ └ end ┘
+```
+
+```python
+import numpy as np
+
+curves = np.array([
+    [ 400, 1800,  900,  600, 1900,  600, 2400, 1800],  # arch
+    [ 300,  300, 1000,  300, 1900,  300, 2600,  300],  # straight (degenerate)
+], dtype=float)
+
+field = make_orientation_field(pts, curves=curves, sigma=50.0, grid_shape=yy.shape)
+
+# Saccades and curves can also go into one field
+field = make_orientation_field(pts, onset, offset, curves=curves, sigma=50.0, grid_shape=yy.shape)
+```
+
+For each reference point, the nearest point on the curve is found exactly: the degree-5 polynomial for the closest curve parameter *t* is solved via companion-matrix eigenvalues. The orientation at that point is the curve's tangent, unsigned as for saccades. Curves whose two control points both lie within 1 px of the straight line through the endpoints are detected as degenerate and routed through the faster segment path, so straight lines cost the same as saccades. The resulting field works with `Heatmap` and `compute_similarity` like any other.
 
 ---
 
